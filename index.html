@@ -4,33 +4,33 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Confess.id — Dinding Pengakuan Anonim</title>
-<meta name="description" content="Tempat aman untuk mencurahkan isi hati secara anonim. Tulis confession kamu, baca cerita orang lain, dan beri reaksi." />
+<meta name="description" content="Tempat aman untuk mencurahkan isi hati secara anonim. Tulis confession kamu, baca cerita orang lain, beri reaksi, dan balas." />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>" />
 <style>
   :root {
-    --bg: #0f0f1a;
-    --bg-soft: #171727;
-    --card: #1e1e30;
-    --card-hover: #252540;
-    --border: #2e2e48;
-    --text: #eceaf6;
-    --text-dim: #9a97b3;
-    --accent: #a78bfa;
-    --accent-soft: rgba(167, 139, 250, 0.15);
+    --bg: #170f14;
+    --bg-soft: #1f1420;
+    --card: #261825;
+    --card-hover: #2f1e2e;
+    --border: #43293d;
+    --text: #fbeef4;
+    --text-dim: #b89aa9;
+    --accent: #fb7185;
+    --accent-soft: rgba(251, 113, 133, 0.15);
     --pink: #f472b6;
     --radius: 16px;
   }
   [data-theme="light"] {
-    --bg: #f6f4fb;
+    --bg: #fff5f7;
     --bg-soft: #ffffff;
     --card: #ffffff;
-    --card-hover: #f3f0fc;
-    --border: #e4e0f2;
-    --text: #221d3a;
-    --text-dim: #6f6a8a;
-    --accent: #7c5cf0;
-    --accent-soft: rgba(124, 92, 240, 0.12);
-    --pink: #e0509a;
+    --card-hover: #fff0f4;
+    --border: #f5d9e3;
+    --text: #3d1524;
+    --text-dim: #a06f83;
+    --accent: #e11d48;
+    --accent-soft: rgba(225, 29, 72, 0.10);
+    --pink: #db2777;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -52,7 +52,6 @@
     -webkit-text-fill-color: transparent;
   }
   header p { color: var(--text-dim); margin-top: 6px; font-size: 0.95rem; }
-  header .emoji { font-size: 1.2rem; }
 
   .toolbar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
   .theme-btn {
@@ -61,6 +60,13 @@
   }
   .theme-btn:hover { border-color: var(--accent); }
 
+  .banner {
+    background: var(--accent-soft); border: 1px dashed var(--accent); color: var(--text-dim);
+    border-radius: 12px; padding: 10px 14px; font-size: 0.82rem; margin-bottom: 16px;
+    display: none;
+  }
+  .banner.show { display: block; }
+
   .card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -68,6 +74,15 @@
     padding: 20px;
     margin-bottom: 16px;
   }
+
+  .nick-input {
+    width: 100%;
+    background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px;
+    color: var(--text); padding: 10px 14px; font-size: 0.9rem; font-family: inherit;
+    margin-bottom: 10px;
+  }
+  .nick-input:focus { outline: none; border-color: var(--accent); }
+  .nick-input::placeholder { color: var(--text-dim); }
 
   form textarea {
     width: 100%; min-height: 120px; resize: vertical;
@@ -111,25 +126,51 @@
 
   .confession { transition: border-color 0.2s, background 0.2s; }
   .confession:hover { background: var(--card-hover); }
-  .confession-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .anon { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-dim); }
+  .confession-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+  .anon { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-dim); min-width: 0; }
+  .anon .name { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .anon .avatar {
-    width: 32px; height: 32px; border-radius: 50%;
+    width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%;
     background: var(--accent-soft); display: grid; place-items: center; font-size: 1rem;
   }
   .confession .tag {
     font-size: 0.72rem; background: var(--accent-soft); color: var(--accent);
-    padding: 3px 10px; border-radius: 999px; font-weight: 600;
+    padding: 3px 10px; border-radius: 999px; font-weight: 600; flex-shrink: 0;
   }
   .confession-text { white-space: pre-wrap; word-break: break-word; }
-  .confession-foot { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
-  .react {
+  .confession-foot { display: flex; gap: 6px; margin-top: 14px; align-items: center; flex-wrap: wrap; }
+  .react, .foot-btn {
     background: transparent; border: 1px solid var(--border); color: var(--text-dim);
-    border-radius: 999px; padding: 5px 12px; font-size: 0.85rem; cursor: pointer;
+    border-radius: 999px; padding: 5px 10px; font-size: 0.82rem; cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
   }
-  .react:hover { border-color: var(--accent); color: var(--accent); }
+  .react:hover, .foot-btn:hover { border-color: var(--accent); color: var(--accent); }
   .react.reacted { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
   .time { margin-left: auto; font-size: 0.75rem; color: var(--text-dim); }
+
+  .comments { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .comment { padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 0.88rem; }
+  .comment:last-child { border-bottom: none; }
+  .comment-head { display: flex; gap: 8px; align-items: baseline; }
+  .comment-head .cname { color: var(--accent); font-weight: 600; font-size: 0.8rem; }
+  .comment-head .ctime { color: var(--text-dim); font-size: 0.72rem; margin-left: auto; }
+  .comment-text { color: var(--text); white-space: pre-wrap; word-break: break-word; }
+  .comments-empty { color: var(--text-dim); font-size: 0.82rem; text-align: center; padding: 6px 0; }
+  .comment-form { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .comment-form .cnick {
+    width: 110px; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); padding: 7px 10px; font-size: 0.82rem; font-family: inherit;
+  }
+  .comment-form .cinput {
+    flex: 1; min-width: 140px; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); padding: 7px 10px; font-size: 0.82rem; font-family: inherit;
+  }
+  .comment-form .cnick:focus, .comment-form .cinput:focus { outline: none; border-color: var(--accent); }
+  .comment-form .csend {
+    background: var(--accent); color: #fff; border: none; border-radius: 10px;
+    padding: 7px 14px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  }
+  .comment-form .csend:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .empty { text-align: center; color: var(--text-dim); padding: 40px 0; }
   .empty .big { font-size: 2.5rem; }
@@ -140,11 +181,15 @@
     position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
     background: var(--accent); color: #fff; padding: 12px 22px; border-radius: 12px;
     font-size: 0.9rem; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 10;
+    max-width: 90vw;
   }
   .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
+  .spinner { display: inline-block; text-align: center; color: var(--text-dim); padding: 20px 0; }
+
   @media (max-width: 480px) {
     header h1 { font-size: 1.8rem; }
+    .time { width: 100%; margin-left: 0; }
   }
 </style>
 </head>
@@ -152,15 +197,21 @@
 <div class="container">
   <header>
     <h1>💌 Confess.id</h1>
-    <p><span class="emoji">🤫</span> Tempat aman untuk mencurahkan isi hati — 100% anonim.</p>
+    <p>🤫 Tempat aman untuk mencurahkan isi hati — bebas, tanpa beban.</p>
   </header>
 
   <div class="toolbar">
     <button class="theme-btn" id="themeToggle" aria-label="Ganti tema">🌙 Gelap</button>
   </div>
 
+  <div class="banner" id="offlineBanner">
+    ⚠️ <strong>Mode perangkat:</strong> confession hanya tersimpan di browser ini dan tidak terlihat oleh orang lain.
+    Isi <code>config.js</code> dengan kredensial Supabase untuk mengaktifkan dinding publik.
+  </div>
+
   <section class="card">
     <form id="confessForm">
+      <input type="text" class="nick-input" id="nickInput" maxlength="24" placeholder="Nama samaran (opsional, kosongkan untuk anonim)" autocomplete="off" />
       <textarea id="confessText" maxlength="500" placeholder="Ceritakan apa pun di hati kamu... bebas, tanpa nama." required></textarea>
       <div class="form-row">
         <select id="tagSelect" aria-label="Kategori">
@@ -172,7 +223,7 @@
           <option value="Lainnya">✨ Lainnya</option>
         </select>
         <span class="counter" id="counter">0 / 500</span>
-        <button type="submit" class="btn" id="submitBtn">Kirim Anonim</button>
+        <button type="submit" class="btn" id="submitBtn">Kirim</button>
       </div>
     </form>
   </section>
@@ -191,21 +242,39 @@
     <button class="tag-btn" data-tag="Lainnya">✨ Lainnya</button>
   </div>
 
-  <main id="wall" aria-live="polite"></main>
+  <main id="wall" aria-live="polite"><div class="spinner">Memuat confession... ⏳</div></main>
 
   <footer>
-    Confess.id · Semua confession tersimpan di perangkat kamu sendiri. Jadilah baik, ya 💜
+    Confess.id · Jadilah baik, ya 💜
   </footer>
 </div>
 
 <div class="toast" id="toast"></div>
 
+<script src="config.js"></script>
 <script>
 (function () {
-  var STORE_KEY = 'confessions';
-  var REACT_KEY = 'confess_reacted';
+  'use strict';
+
+  var CFG = (typeof SUPABASE_CONFIG === 'object' && SUPABASE_CONFIG) || {};
+  var ONLINE = !!(CFG.url && CFG.anonKey);
+
+  var REACTIONS = [
+    { key: 'heart', emoji: '❤️', label: 'Heart' },
+    { key: 'laugh', emoji: '😂', label: 'Laugh' },
+    { key: 'cry',   emoji: '😢', label: 'Cry' },
+    { key: 'wow',   emoji: '😮', label: 'Wow' },
+    { key: 'love',  emoji: '🥰', label: 'Love' }
+  ];
+  var REACTION_KEYS = REACTIONS.map(function (r) { return r.key; });
+
+  var STORE_KEY = 'confessions_v2';
+  var COMMENT_KEY = 'confess_comments_v2';
+  var REACT_KEY = 'confess_reacted_v2';
+  var NICK_KEY = 'confess_nickname';
 
   var form = document.getElementById('confessForm');
+  var nickInput = document.getElementById('nickInput');
   var textarea = document.getElementById('confessText');
   var tagSelect = document.getElementById('tagSelect');
   var counter = document.getElementById('counter');
@@ -215,31 +284,27 @@
   var tagFilters = document.getElementById('tagFilters');
   var toast = document.getElementById('toast');
   var themeToggle = document.getElementById('themeToggle');
+  var offlineBanner = document.getElementById('offlineBanner');
 
-  var activeTag = 'Semua';
-  var query = '';
+  var state = { list: [], tag: 'Semua', query: '' };
+  var openComments = {};
+  var commentsCache = {};
 
-  function load() {
+  function store(key, fallback) {
     try {
-      var raw = localStorage.getItem(STORE_KEY);
-      var list = raw ? JSON.parse(raw) : [];
-      return Array.isArray(list) ? list : [];
-    } catch (e) { return []; }
+      var raw = localStorage.getItem(key);
+      var val = raw ? JSON.parse(raw) : fallback;
+      return (val === null || val === undefined) ? fallback : val;
+    } catch (e) { return fallback; }
   }
-  function save(list) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); }
-    catch (e) { showToast('Gagal menyimpan 😢'); }
-  }
-  function getReacted() {
-    try { return JSON.parse(localStorage.getItem(REACT_KEY) || '[]'); }
-    catch (e) { return []; }
-  }
-  function setReacted(ids) {
-    try { localStorage.setItem(REACT_KEY, JSON.stringify(ids)); } catch (e) {}
+  function storeSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
   }
 
   function timeAgo(ts) {
-    var s = Math.floor((Date.now() - ts) / 1000);
+    var t = typeof ts === 'number' ? ts : new Date(ts).getTime();
+    if (isNaN(t)) return '';
+    var s = Math.floor((Date.now() - t) / 1000);
     if (s < 60) return 'baru saja';
     var m = Math.floor(s / 60);
     if (m < 60) return m + ' menit lalu';
@@ -247,7 +312,7 @@
     if (h < 24) return h + ' jam lalu';
     var d = Math.floor(h / 24);
     if (d < 7) return d + ' hari lalu';
-    return new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    return new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   var avatars = ['🦊', '🐨', '🐼', '🐧', '🦉', '🐙', '🦋', '🐝', '🐢', '🦖'];
@@ -257,101 +322,350 @@
     return avatars[n % avatars.length];
   }
 
-  function filtered() {
-    var list = load();
-    if (activeTag !== 'Semua') {
-      list = list.filter(function (c) { return c.tag === activeTag; });
-    }
-    if (query) {
-      var q = query.toLowerCase();
-      list = list.filter(function (c) { return c.text.toLowerCase().indexOf(q) !== -1; });
-    }
-    return list.sort(function (a, b) { return b.createdAt - a.createdAt; });
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
-  function escapeHtml(str) {
-    var div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { toast.classList.remove('show'); }, 2500);
+  }
+
+  function sb(path, options) {
+    return fetch(CFG.url.replace(/\/$/, '') + path, Object.assign({
+      headers: {
+        apikey: CFG.anonKey,
+        Authorization: 'Bearer ' + CFG.anonKey,
+        'Content-Type': 'application/json'
+      }
+    }, options || {})).then(function (res) {
+      if (!res.ok) {
+        return res.text().then(function (body) {
+          throw new Error('Supabase ' + res.status + ': ' + body.slice(0, 200));
+        });
+      }
+      return res.status === 204 ? null : res.json();
+    });
+  }
+
+  function loadConfessions() {
+    if (ONLINE) {
+      return sb('/rest/v1/confessions?select=id,text,tag,nickname,reactions,created_at,comments(count)&order=created_at.desc&limit=100')
+        .then(function (rows) {
+          state.list = rows.map(function (r) {
+            return {
+              id: r.id,
+              text: r.text,
+              tag: r.tag,
+              nickname: r.nickname || '',
+              reactions: r.reactions || {},
+              createdAt: r.created_at,
+              commentCount: (r.comments && r.comments[0] && r.comments[0].count) || 0
+            };
+          });
+        });
+    }
+    state.list = store(STORE_KEY, []);
+    return Promise.resolve();
+  }
+
+  function persistLocal() {
+    if (!ONLINE) storeSet(STORE_KEY, state.list);
+  }
+
+  function addConfession(text, tag, nickname) {
+    if (ONLINE) {
+      return sb('/rest/v1/confessions', {
+        method: 'POST',
+        body: JSON.stringify({ text: text, tag: tag, nickname: nickname || null })
+      }).then(function (rows) {
+        var r = rows[0];
+        state.list.unshift({
+          id: r.id, text: r.text, tag: r.tag, nickname: nickname || '',
+          reactions: {}, createdAt: r.created_at, commentCount: 0
+        });
+      });
+    }
+    return new Promise(function (resolve) {
+      setTimeout(function () {
+        state.list.unshift({
+          id: 'local-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+          text: text, tag: tag, nickname: nickname || '',
+          reactions: {}, createdAt: new Date().toISOString(), commentCount: 0
+        });
+        persistLocal();
+        resolve();
+      }, 150);
+    });
+  }
+
+  function reactLocal(id, key, dir) {
+    for (var i = 0; i < state.list.length; i++) {
+      if (state.list[i].id === id) {
+        var r = state.list[i].reactions || {};
+        r[key] = Math.max(0, (r[key] || 0) + dir);
+        state.list[i].reactions = r;
+        break;
+      }
+    }
+    persistLocal();
+  }
+
+  function applyReaction(id, key, dir) {
+    for (var i = 0; i < state.list.length; i++) {
+      if (state.list[i].id === id) {
+        var r = state.list[i].reactions || {};
+        r[key] = Math.max(0, (r[key] || 0) + dir);
+        state.list[i].reactions = r;
+        break;
+      }
+    }
+  }
+
+  function react(id, key, dir) {
+    if (ONLINE) {
+      applyReaction(id, key, dir);
+      return sb('/rest/v1/rpc/react', {
+        method: 'POST',
+        body: JSON.stringify({ c_id: id, r_key: key, dir: dir })
+      }).catch(function (err) {
+        showToast('Gagal mereaksi: ' + err.message);
+        reactLocal(id, key, -dir);
+        render();
+      });
+    }
+    reactLocal(id, key, dir);
+    return Promise.resolve();
+  }
+
+  function fetchComments(id) {
+    if (ONLINE) {
+      return sb('/rest/v1/comments?confession_id=eq.' + encodeURIComponent(id) +
+        '&select=id,text,nickname,created_at&order=created_at.asc&limit=100')
+        .then(function (rows) {
+          commentsCache[id] = rows.map(function (c) {
+            return { id: c.id, text: c.text, nickname: c.nickname || '', createdAt: c.created_at };
+          });
+          return commentsCache[id];
+        });
+    }
+    var map = store(COMMENT_KEY, {});
+    var list = (map[id] || []).map(function (c) {
+      return { id: c.id, text: c.text, nickname: c.nickname || '', createdAt: c.createdAt };
+    });
+    commentsCache[id] = list;
+    return Promise.resolve(list);
+  }
+
+  function addComment(id, text, nickname) {
+    if (ONLINE) {
+      return sb('/rest/v1/comments', {
+        method: 'POST',
+        body: JSON.stringify({ confession_id: id, text: text, nickname: nickname || null })
+      });
+    }
+    var map = store(COMMENT_KEY, {});
+    map[id] = map[id] || [];
+    map[id].push({ id: 'local-' + Date.now().toString(36), text: text, nickname: nickname || '', createdAt: new Date().toISOString() });
+    storeSet(COMMENT_KEY, map);
+    for (var i = 0; i < state.list.length; i++) {
+      if (state.list[i].id === id) { state.list[i].commentCount = (state.list[i].commentCount || 0) + 1; break; }
+    }
+    return Promise.resolve();
+  }
+
+  function filteredList() {
+    var list = state.list;
+    if (state.tag !== 'Semua') list = list.filter(function (c) { return c.tag === state.tag; });
+    if (state.query) {
+      var q = state.query.toLowerCase();
+      list = list.filter(function (c) { return c.text.toLowerCase().indexOf(q) !== -1; });
+    }
+    return list;
   }
 
   function render() {
-    var list = filtered();
-    var reacted = getReacted();
+    var list = filteredList();
+    var reacted = store(REACT_KEY, {});
     if (!list.length) {
       wall.innerHTML =
         '<div class="empty"><div class="big">🕊️</div>' +
-        (query || activeTag !== 'Semua'
+        (state.query || state.tag !== 'Semua'
           ? 'Tidak ada confession yang cocok.'
           : 'Belum ada confession. Jadilah yang pertama!') +
         '</div>';
       return;
     }
     wall.innerHTML = list.map(function (c) {
-      var isReacted = reacted.indexOf(c.id) !== -1;
+      var myReacts = reacted[c.id] || [];
+      var author = c.nickname ? escapeHtml(c.nickname) : 'Anonim';
+      var reactsHtml = REACTIONS.map(function (r) {
+        var n = (c.reactions && c.reactions[r.key]) || 0;
+        var mine = myReacts.indexOf(r.key) !== -1;
+        return '<button class="react' + (mine ? ' reacted' : '') + '" data-action="react" data-id="' + escapeHtml(c.id) + '" data-key="' + r.key + '" aria-label="' + r.label + '">' + r.emoji + ' ' + n + '</button>';
+      }).join('');
+      var commentsHtml = openComments[c.id] ? renderComments(c) : '';
       return (
         '<article class="card confession">' +
           '<div class="confession-head">' +
-            '<div class="anon"><span class="avatar">' + avatarFor(c.id) + '</span> Anonim</div>' +
+            '<div class="anon"><span class="avatar">' + avatarFor(c.id) + '</span><span class="name">' + author + '</span></div>' +
             '<span class="tag">' + escapeHtml(c.tag) + '</span>' +
           '</div>' +
           '<p class="confession-text">' + escapeHtml(c.text) + '</p>' +
           '<div class="confession-foot">' +
-            '<button class="react' + (isReacted ? ' reacted' : '') + '" data-id="' + c.id + '">❤️ ' + c.reactions + '</button>' +
+            reactsHtml +
+            '<button class="foot-btn" data-action="toggle-comments" data-id="' + escapeHtml(c.id) + '">💬 ' + (c.commentCount || 0) + '</button>' +
+            '<button class="foot-btn" data-action="share" data-id="' + escapeHtml(c.id) + '">🔗 Share</button>' +
             '<span class="time">' + timeAgo(c.createdAt) + '</span>' +
           '</div>' +
+          commentsHtml +
         '</article>'
       );
     }).join('');
   }
 
+  function renderComments(c) {
+    var list = commentsCache[c.id] || [];
+    var items = list.length
+      ? list.map(function (cm) {
+          return (
+            '<div class="comment">' +
+              '<div class="comment-head"><span class="cname">' + escapeHtml(cm.nickname || 'Anonim') + '</span>' +
+              '<span class="ctime">' + timeAgo(cm.createdAt) + '</span></div>' +
+              '<div class="comment-text">' + escapeHtml(cm.text) + '</div>' +
+            '</div>'
+          );
+        }).join('')
+      : '<div class="comments-empty">Belum ada balasan. Jadilah yang pertama menghibur 💜</div>';
+    return (
+      '<section class="comments" data-section="' + escapeHtml(c.id) + '">' +
+        '<div class="comments-list">' + items + '</div>' +
+        '<form class="comment-form" data-action="comment" data-id="' + escapeHtml(c.id) + '">' +
+          '<input type="text" class="cnick" maxlength="24" placeholder="Nama (ops.)" value="' + escapeHtml(nickInput.value.trim()) + '" />' +
+          '<input type="text" class="cinput" maxlength="300" placeholder="Tulis balasan..." required />' +
+          '<button type="submit" class="csend">Kirim</button>' +
+        '</form>' +
+      '</section>'
+    );
+  }
+
   wall.addEventListener('click', function (e) {
-    var btn = e.target.closest('.react');
-    if (!btn) return;
+    var btn = e.target.closest('[data-action]');
+    if (!btn || btn.tagName === 'FORM') return;
+    var action = btn.getAttribute('data-action');
     var id = btn.getAttribute('data-id');
-    var list = load();
-    var reacted = getReacted();
-    var wasReacted = reacted.indexOf(id) !== -1;
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].id === id) {
-        list[i].reactions += wasReacted ? -1 : 1;
-        if (list[i].reactions < 0) list[i].reactions = 0;
-        break;
+
+    if (action === 'react') {
+      var key = btn.getAttribute('data-key');
+      var reacted = store(REACT_KEY, {});
+      reacted[id] = reacted[id] || [];
+      var mine = reacted[id].indexOf(key);
+      var dir = mine === -1 ? 1 : -1;
+      if (mine === -1) reacted[id].push(key); else reacted[id].splice(mine, 1);
+      storeSet(REACT_KEY, reacted);
+      react(id, key, dir);
+      render();
+    }
+
+    if (action === 'toggle-comments') {
+      if (openComments[id]) {
+        openComments[id] = false;
+        render();
+      } else {
+        openComments[id] = true;
+        if (!commentsCache[id]) {
+          render();
+          fetchComments(id).then(function () {
+            for (var i = 0; i < state.list.length; i++) {
+              if (state.list[i].id === id) state.list[i].commentCount = (commentsCache[id] || []).length;
+            }
+            render();
+          }).catch(function (err) {
+            showToast('Gagal memuat komentar: ' + err.message);
+          });
+        } else {
+          render();
+        }
       }
     }
-    if (wasReacted) {
-      reacted.splice(reacted.indexOf(id), 1);
-    } else {
-      reacted.push(id);
+
+    if (action === 'share') {
+      var c = null;
+      for (var j = 0; j < state.list.length; j++) {
+        if (state.list[j].id === id) { c = state.list[j]; break; }
+      }
+      if (!c) return;
+      var shareText = '"' + c.text + '" — Confess.id';
+      if (navigator.share) {
+        navigator.share({ text: shareText, title: 'Confess.id' }).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).then(function () {
+          showToast('Confession disalin ke clipboard 📋');
+        }, function () {
+          showToast('Gagal menyalin 😢');
+        });
+      } else {
+        showToast(shareText);
+      }
     }
-    save(list);
-    setReacted(reacted);
-    render();
+  });
+
+  wall.addEventListener('submit', function (e) {
+    var f = e.target.closest('form[data-action="comment"]');
+    if (!f) return;
+    e.preventDefault();
+    var id = f.getAttribute('data-id');
+    var input = f.querySelector('.cinput');
+    var nick = f.querySelector('.cnick');
+    var text = input.value.trim();
+    if (!text) return;
+    var nickname = nick.value.trim().slice(0, 24);
+    var sendBtn = f.querySelector('.csend');
+    sendBtn.disabled = true;
+    addComment(id, text, nickname).then(function () {
+      if (nickname) storeSet(NICK_KEY, nickname);
+      return fetchComments(id).then(function (rows) {
+        for (var i = 0; i < state.list.length; i++) {
+          if (state.list[i].id === id) { state.list[i].commentCount = rows.length; break; }
+        }
+        render();
+        showToast('Balasan terkirim 💬');
+      });
+    }).catch(function (err) {
+      sendBtn.disabled = false;
+      showToast('Gagal mengirim balasan: ' + err.message);
+    });
   });
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var text = textarea.value.trim();
     if (!text) return;
-    var list = load();
-    list.push({
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-      text: text,
-      tag: tagSelect.value,
-      reactions: 0,
-      createdAt: Date.now()
+    var nickname = nickInput.value.trim().slice(0, 24);
+    if (nickname) storeSet(NICK_KEY, nickname);
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Mengirim...';
+    addConfession(text, tagSelect.value, nickname).then(function () {
+      textarea.value = '';
+      updateCounter();
+      state.tag = 'Semua';
+      state.query = '';
+      searchInput.value = '';
+      Array.prototype.forEach.call(tagFilters.children, function (b) {
+        b.classList.toggle('active', b.getAttribute('data-tag') === 'Semua');
+      });
+      render();
+      showToast('Confession terkirim! 💜');
+    }).catch(function (err) {
+      showToast('Gagal mengirim: ' + err.message);
+    }).then(function () {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Kirim';
     });
-    save(list);
-    textarea.value = '';
-    updateCounter();
-    activeTag = 'Semua';
-    query = '';
-    searchInput.value = '';
-    Array.prototype.forEach.call(tagFilters.children, function (b) {
-      b.classList.toggle('active', b.getAttribute('data-tag') === 'Semua');
-    });
-    render();
-    showToast('Confession terkirim! 💜');
   });
 
   function updateCounter() {
@@ -360,13 +674,12 @@
     counter.classList.toggle('limit', len >= 480);
   }
   textarea.addEventListener('input', updateCounter);
-  updateCounter();
 
   var searchTimer;
   searchInput.addEventListener('input', function () {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function () {
-      query = searchInput.value.trim();
+      state.query = searchInput.value.trim();
       render();
     }, 200);
   });
@@ -374,20 +687,12 @@
   tagFilters.addEventListener('click', function (e) {
     var btn = e.target.closest('.tag-btn');
     if (!btn) return;
-    activeTag = btn.getAttribute('data-tag');
+    state.tag = btn.getAttribute('data-tag');
     Array.prototype.forEach.call(tagFilters.children, function (b) {
       b.classList.toggle('active', b === btn);
     });
     render();
   });
-
-  var toastTimer;
-  function showToast(msg) {
-    toast.textContent = msg;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2500);
-  }
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
@@ -397,11 +702,15 @@
   themeToggle.addEventListener('click', function () {
     applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
   });
-  var savedTheme = 'dark';
-  try { savedTheme = localStorage.getItem('confess_theme') || 'dark'; } catch (e) {}
-  applyTheme(savedTheme);
 
-  render();
+  nickInput.value = store(NICK_KEY, '');
+  if (!ONLINE) offlineBanner.classList.add('show');
+  applyTheme(store('confess_theme', 'dark'));
+  updateCounter();
+
+  loadConfessions().then(render).catch(function (err) {
+    wall.innerHTML = '<div class="empty"><div class="big">⚠️</div>Gagal memuat confession.<br><small>' + escapeHtml(err.message) + '</small></div>';
+  });
 })();
 </script>
 </body>
