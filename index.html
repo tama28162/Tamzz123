@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Confess.id — Dinding Pengakuan Anonim</title>
+<meta name="description" content="Tempat aman untuk mencurahkan isi hati secara anonim. Tulis confession kamu, baca cerita orang lain, dan beri reaksi." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>" />
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --bg-soft: #171727;
+    --card: #1e1e30;
+    --card-hover: #252540;
+    --border: #2e2e48;
+    --text: #eceaf6;
+    --text-dim: #9a97b3;
+    --accent: #a78bfa;
+    --accent-soft: rgba(167, 139, 250, 0.15);
+    --pink: #f472b6;
+    --radius: 16px;
+  }
+  [data-theme="light"] {
+    --bg: #f6f4fb;
+    --bg-soft: #ffffff;
+    --card: #ffffff;
+    --card-hover: #f3f0fc;
+    --border: #e4e0f2;
+    --text: #221d3a;
+    --text-dim: #6f6a8a;
+    --accent: #7c5cf0;
+    --accent-soft: rgba(124, 92, 240, 0.12);
+    --pink: #e0509a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+    line-height: 1.6;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+
+  header { text-align: center; padding: 32px 0 8px; }
+  header h1 {
+    font-size: 2.4rem;
+    background: linear-gradient(90deg, var(--accent), var(--pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p { color: var(--text-dim); margin-top: 6px; font-size: 0.95rem; }
+  header .emoji { font-size: 1.2rem; }
+
+  .toolbar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+  .theme-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    border-radius: 999px; padding: 8px 14px; cursor: pointer; font-size: 0.85rem;
+  }
+  .theme-btn:hover { border-color: var(--accent); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  form textarea {
+    width: 100%; min-height: 120px; resize: vertical;
+    background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px;
+    color: var(--text); padding: 14px; font-size: 1rem; font-family: inherit;
+  }
+  form textarea:focus { outline: none; border-color: var(--accent); }
+  form textarea::placeholder { color: var(--text-dim); }
+
+  .form-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; flex-wrap: wrap; }
+  select {
+    background: var(--bg-soft); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 10px; font-size: 0.9rem;
+  }
+  .counter { color: var(--text-dim); font-size: 0.8rem; }
+  .counter.limit { color: var(--pink); }
+
+  .btn {
+    background: linear-gradient(90deg, var(--accent), var(--pink));
+    color: #fff; border: none; border-radius: 10px;
+    padding: 10px 22px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .btn:hover { transform: translateY(-1px); opacity: 0.92; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .controls { display: flex; gap: 10px; margin: 24px 0 16px; flex-wrap: wrap; }
+  .controls input[type="search"] {
+    flex: 1; min-width: 180px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); padding: 10px 14px; font-size: 0.9rem;
+  }
+  .controls input[type="search"]:focus { outline: none; border-color: var(--accent); }
+
+  .tag-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .tag-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--text-dim);
+    border-radius: 999px; padding: 6px 14px; font-size: 0.82rem; cursor: pointer;
+  }
+  .tag-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  .confession { transition: border-color 0.2s, background 0.2s; }
+  .confession:hover { background: var(--card-hover); }
+  .confession-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .anon { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-dim); }
+  .anon .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent-soft); display: grid; place-items: center; font-size: 1rem;
+  }
+  .confession .tag {
+    font-size: 0.72rem; background: var(--accent-soft); color: var(--accent);
+    padding: 3px 10px; border-radius: 999px; font-weight: 600;
+  }
+  .confession-text { white-space: pre-wrap; word-break: break-word; }
+  .confession-foot { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
+  .react {
+    background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+    border-radius: 999px; padding: 5px 12px; font-size: 0.85rem; cursor: pointer;
+  }
+  .react:hover { border-color: var(--accent); color: var(--accent); }
+  .react.reacted { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .time { margin-left: auto; font-size: 0.75rem; color: var(--text-dim); }
+
+  .empty { text-align: center; color: var(--text-dim); padding: 40px 0; }
+  .empty .big { font-size: 2.5rem; }
+
+  footer { text-align: center; color: var(--text-dim); font-size: 0.8rem; padding: 32px 0 0; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--accent); color: #fff; padding: 12px 22px; border-radius: 12px;
+    font-size: 0.9rem; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 10;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  @media (max-width: 480px) {
+    header h1 { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>💌 Confess.id</h1>
+    <p><span class="emoji">🤫</span> Tempat aman untuk mencurahkan isi hati — 100% anonim.</p>
+  </header>
+
+  <div class="toolbar">
+    <button class="theme-btn" id="themeToggle" aria-label="Ganti tema">🌙 Gelap</button>
+  </div>
+
+  <section class="card">
+    <form id="confessForm">
+      <textarea id="confessText" maxlength="500" placeholder="Ceritakan apa pun di hati kamu... bebas, tanpa nama." required></textarea>
+      <div class="form-row">
+        <select id="tagSelect" aria-label="Kategori">
+          <option value="Cinta">💕 Cinta</option>
+          <option value="Kuliah">🎓 Kuliah</option>
+          <option value="Kerja">💼 Kerja</option>
+          <option value="Keluarga">🏠 Keluarga</option>
+          <option value="Rahasia">🤫 Rahasia</option>
+          <option value="Lainnya">✨ Lainnya</option>
+        </select>
+        <span class="counter" id="counter">0 / 500</span>
+        <button type="submit" class="btn" id="submitBtn">Kirim Anonim</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="controls">
+    <input type="search" id="searchInput" placeholder="🔍 Cari confession..." />
+  </div>
+
+  <div class="tag-filters" id="tagFilters">
+    <button class="tag-btn active" data-tag="Semua">Semua</button>
+    <button class="tag-btn" data-tag="Cinta">💕 Cinta</button>
+    <button class="tag-btn" data-tag="Kuliah">🎓 Kuliah</button>
+    <button class="tag-btn" data-tag="Kerja">💼 Kerja</button>
+    <button class="tag-btn" data-tag="Keluarga">🏠 Keluarga</button>
+    <button class="tag-btn" data-tag="Rahasia">🤫 Rahasia</button>
+    <button class="tag-btn" data-tag="Lainnya">✨ Lainnya</button>
+  </div>
+
+  <main id="wall" aria-live="polite"></main>
+
+  <footer>
+    Confess.id · Semua confession tersimpan di perangkat kamu sendiri. Jadilah baik, ya 💜
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var STORE_KEY = 'confessions';
+  var REACT_KEY = 'confess_reacted';
+
+  var form = document.getElementById('confessForm');
+  var textarea = document.getElementById('confessText');
+  var tagSelect = document.getElementById('tagSelect');
+  var counter = document.getElementById('counter');
+  var submitBtn = document.getElementById('submitBtn');
+  var wall = document.getElementById('wall');
+  var searchInput = document.getElementById('searchInput');
+  var tagFilters = document.getElementById('tagFilters');
+  var toast = document.getElementById('toast');
+  var themeToggle = document.getElementById('themeToggle');
+
+  var activeTag = 'Semua';
+  var query = '';
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function save(list) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); }
+    catch (e) { showToast('Gagal menyimpan 😢'); }
+  }
+  function getReacted() {
+    try { return JSON.parse(localStorage.getItem(REACT_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function setReacted(ids) {
+    try { localStorage.setItem(REACT_KEY, JSON.stringify(ids)); } catch (e) {}
+  }
+
+  function timeAgo(ts) {
+    var s = Math.floor((Date.now() - ts) / 1000);
+    if (s < 60) return 'baru saja';
+    var m = Math.floor(s / 60);
+    if (m < 60) return m + ' menit lalu';
+    var h = Math.floor(m / 60);
+    if (h < 24) return h + ' jam lalu';
+    var d = Math.floor(h / 24);
+    if (d < 7) return d + ' hari lalu';
+    return new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  var avatars = ['🦊', '🐨', '🐼', '🐧', '🦉', '🐙', '🦋', '🐝', '🐢', '🦖'];
+  function avatarFor(id) {
+    var n = 0;
+    for (var i = 0; i < id.length; i++) n = (n + id.charCodeAt(i)) % 997;
+    return avatars[n % avatars.length];
+  }
+
+  function filtered() {
+    var list = load();
+    if (activeTag !== 'Semua') {
+      list = list.filter(function (c) { return c.tag === activeTag; });
+    }
+    if (query) {
+      var q = query.toLowerCase();
+      list = list.filter(function (c) { return c.text.toLowerCase().indexOf(q) !== -1; });
+    }
+    return list.sort(function (a, b) { return b.createdAt - a.createdAt; });
+  }
+
+  function escapeHtml(str) {
+    var div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function render() {
+    var list = filtered();
+    var reacted = getReacted();
+    if (!list.length) {
+      wall.innerHTML =
+        '<div class="empty"><div class="big">🕊️</div>' +
+        (query || activeTag !== 'Semua'
+          ? 'Tidak ada confession yang cocok.'
+          : 'Belum ada confession. Jadilah yang pertama!') +
+        '</div>';
+      return;
+    }
+    wall.innerHTML = list.map(function (c) {
+      var isReacted = reacted.indexOf(c.id) !== -1;
+      return (
+        '<article class="card confession">' +
+          '<div class="confession-head">' +
+            '<div class="anon"><span class="avatar">' + avatarFor(c.id) + '</span> Anonim</div>' +
+            '<span class="tag">' + escapeHtml(c.tag) + '</span>' +
+          '</div>' +
+          '<p class="confession-text">' + escapeHtml(c.text) + '</p>' +
+          '<div class="confession-foot">' +
+            '<button class="react' + (isReacted ? ' reacted' : '') + '" data-id="' + c.id + '">❤️ ' + c.reactions + '</button>' +
+            '<span class="time">' + timeAgo(c.createdAt) + '</span>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
+  wall.addEventListener('click', function (e) {
+    var btn = e.target.closest('.react');
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    var list = load();
+    var reacted = getReacted();
+    var wasReacted = reacted.indexOf(id) !== -1;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) {
+        list[i].reactions += wasReacted ? -1 : 1;
+        if (list[i].reactions < 0) list[i].reactions = 0;
+        break;
+      }
+    }
+    if (wasReacted) {
+      reacted.splice(reacted.indexOf(id), 1);
+    } else {
+      reacted.push(id);
+    }
+    save(list);
+    setReacted(reacted);
+    render();
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = textarea.value.trim();
+    if (!text) return;
+    var list = load();
+    list.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      text: text,
+      tag: tagSelect.value,
+      reactions: 0,
+      createdAt: Date.now()
+    });
+    save(list);
+    textarea.value = '';
+    updateCounter();
+    activeTag = 'Semua';
+    query = '';
+    searchInput.value = '';
+    Array.prototype.forEach.call(tagFilters.children, function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tag') === 'Semua');
+    });
+    render();
+    showToast('Confession terkirim! 💜');
+  });
+
+  function updateCounter() {
+    var len = textarea.value.length;
+    counter.textContent = len + ' / 500';
+    counter.classList.toggle('limit', len >= 480);
+  }
+  textarea.addEventListener('input', updateCounter);
+  updateCounter();
+
+  var searchTimer;
+  searchInput.addEventListener('input', function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+      query = searchInput.value.trim();
+      render();
+    }, 200);
+  });
+
+  tagFilters.addEventListener('click', function (e) {
+    var btn = e.target.closest('.tag-btn');
+    if (!btn) return;
+    activeTag = btn.getAttribute('data-tag');
+    Array.prototype.forEach.call(tagFilters.children, function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+    render();
+  });
+
+  var toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2500);
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    themeToggle.textContent = theme === 'light' ? '☀️ Terang' : '🌙 Gelap';
+    try { localStorage.setItem('confess_theme', theme); } catch (e) {}
+  }
+  themeToggle.addEventListener('click', function () {
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+  });
+  var savedTheme = 'dark';
+  try { savedTheme = localStorage.getItem('confess_theme') || 'dark'; } catch (e) {}
+  applyTheme(savedTheme);
+
+  render();
+})();
+</script>
+</body>
+</html>
