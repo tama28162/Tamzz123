@@ -6,6 +6,6 @@
 // (confession hanya tersimpan di browser masing-masing pengunjung).
 
 const SUPABASE_CONFIG = {
-  url: "",
-  anonKey: ""
+  url: "https://ahylitmgzfktsxahugph.supabase.co",
+  anonKey: "sb_publishable_o7ufPfxrhuJH_jfONkuaFQ_EaR1FdQ7"
 };
