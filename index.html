@@ -477,19 +477,21 @@
   }
 
   function sb(path, options) {
-    return fetch(CFG.url.replace(/\/$/, '') + path, Object.assign({
-      headers: {
-        apikey: CFG.anonKey,
-        Authorization: 'Bearer ' + CFG.anonKey,
-        'Content-Type': 'application/json'
-      }
-    }, options || {})).then(function (res) {
+    options = Object.assign({}, options || {});
+    options.headers = Object.assign({
+      apikey: CFG.anonKey,
+      Authorization: 'Bearer ' + CFG.anonKey,
+      'Content-Type': 'application/json'
+    }, options.headers || {});
+    return fetch(CFG.url.replace(/\/$/, '') + path, options).then(function (res) {
       if (!res.ok) {
         return res.text().then(function (body) {
           throw new Error('Supabase ' + res.status + ': ' + body.slice(0, 200));
         });
       }
-      return res.status === 204 ? null : res.json();
+      return res.text().then(function (t) {
+        return t ? JSON.parse(t) : null;
+      });
     });
   }
 
@@ -522,8 +524,16 @@
     if (ONLINE) {
       return sb('/rest/v1/confessions', {
         method: 'POST',
+        headers: { Prefer: 'return=representation' },
         body: JSON.stringify({ text: text, tag: tag, nickname: nickname || null })
       }).then(function (rows) {
+        if (!rows || !rows.length) {
+          state.list.unshift({
+            id: 'pending-' + Date.now().toString(36), text: text, tag: tag, nickname: nickname || '',
+            reactions: {}, createdAt: new Date().toISOString(), commentCount: 0
+          });
+          return;
+        }
         var r = rows[0];
         state.list.unshift({
           id: r.id, text: r.text, tag: r.tag, nickname: nickname || '',
@@ -606,6 +616,7 @@
     if (ONLINE) {
       return sb('/rest/v1/comments', {
         method: 'POST',
+        headers: { Prefer: 'return=representation' },
         body: JSON.stringify({ confession_id: id, text: text, nickname: nickname || null })
       });
     }
